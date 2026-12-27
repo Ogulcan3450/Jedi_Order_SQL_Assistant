@@ -5,9 +5,9 @@ from my Phase 2 report and **MongoDB** keeps the mission logs that the Jedi writ
 
 ---
 
-## 1. Database design
+## 1. Database Design
 
-### MySQL part
+### MySQL Part
 
 I used the same six tables as in my Phase 2 report: `Jedi`, `Lightsaber`, `Council`,
 `Mission`, `Council_Membership` and `Mission_Assignment`. They are created by
@@ -17,7 +17,7 @@ I used the same six tables as in my Phase 2 report: `Jedi`, `Lightsaber`, `Counc
 I also check some rules in my code before saving, for example there can be only one Grand
 Master and a Youngling cannot be assigned to a mission.
 
-### MongoDB part
+### MongoDB Part
 
 - Database: `jedi_order`
 - Collection: `mission_logs`
@@ -44,7 +44,7 @@ Example document:
 }
 ```
 
-| Field | Type | What it is |
+| Field | Type | What It Is |
 |---|---|---|
 | `_id` | ObjectId | Made by MongoDB |
 | `mission_id` | Int | The id of the mission in the MySQL `Mission` table |
@@ -68,7 +68,7 @@ MySQL, their logs stay in MongoDB and only get `author_left_order: true`.
 
 ## 2. Implementation
 
-| Part | What I used |
+| Part | What I Used |
 |---|---|
 | Backend | Node.js with Express |
 | Pages | EJS templates |
@@ -89,7 +89,7 @@ No records are hardcoded in the pages, everything comes from the databases.
 
 ---
 
-## 3. Setup instructions
+## 3. Setup Instructions
 
 Needed: Node.js 18 or newer, MySQL 8 and MongoDB (local or Atlas).
 
@@ -192,7 +192,7 @@ The Jedi page shows an error message instead of the list:
 
 ---
 
-## 5. Individual contributions
+## 5. Individual Contributions
 
 I am the only member of Group 94. I implemented the whole project myself.
 Every page below has Create, Read, Update and Delete with search and filter.

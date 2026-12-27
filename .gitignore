@@ -1,6 +1,7 @@
-# Only the two project folders and the README of this folder are published
+# Only the two project folders, the docs folder and the README of this folder are published
 /*
 !/.gitignore
 !/README.md
+!/docs/
 !/Part1_JediOrderArchives/
 !/Group94_AgenticDatabase/

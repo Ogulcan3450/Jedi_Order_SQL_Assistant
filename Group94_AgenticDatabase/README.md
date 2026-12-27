@@ -9,11 +9,11 @@ I designed and filled in Part 1 of the project.
 
 ![A question, the generated query and its result](docs/screenshot_question.png)
 
-## The database
+## The Database
 
 `database.sql` creates the `jedi_order` database with six tables and fills them with data.
 
-| Table | Rows | What it stores | Key |
+| Table | Rows | What It Stores | Key |
 |---|---|---|---|
 | `Jedi` | 18 | Name, rank, title and the master of each Jedi | `jedi_id` |
 | `Lightsaber` | 15 | Blade color, crystal type and the owner of each lightsaber | `lightsaber_id` |
@@ -50,16 +50,16 @@ Some questions the database can answer:
 - Which Jedi are the master of at least one other Jedi?
 - For each Jedi rank, how many lightsabers do the Jedi of that rank own?
 
-## What the application does
+## What The Application Does
 
 - You can write a query by hand or let the application write one from a question.
 - A generated query is never run automatically. It is shown in the editor first, so you can read and change it.
 - The results are shown in a table with the column names.
 - The page shows the connected MySQL user, its permissions and the tables with their columns.
-- The database cannot be changed from the application (see "Read-only" below).
+- The database cannot be changed from the application (see "Read-Only" below).
 - Readable messages for errors: MySQL error, no rows, no database connection, wrong API key, busy model.
 
-## How it works
+## How It Works
 
 1. You type a question and click **Generate SQL**.
 2. `main.py` reads the schema of the database from MySQL (`SHOW CREATE TABLE`).
@@ -69,7 +69,7 @@ Some questions the database can answer:
 5. You click **Run**. `sql_checker.py` checks that the text is one read-only `SELECT` statement.
 6. `database.py` runs it with a read-only MySQL user and the page shows the rows.
 
-## Read-only
+## Read-Only
 
 The application has three protections, so the data cannot be changed:
 
@@ -89,7 +89,7 @@ And a request to change data is answered with a message instead of a query:
 
 ## Files
 
-| File | What it is |
+| File | What It Is |
 |---|---|
 | `main.py` | Start file. The settings section is at the top. Flask routes of the application. |
 | `agent.py` | Sends the question and the schema to the model on OpenRouter, reads the reply. |
@@ -103,7 +103,7 @@ And a request to change data is answered with a message instead of a query:
 | `requirements.txt` | The Python packages. |
 | `docs/` | The screenshots of this page. |
 
-## How to run
+## How To Run
 
 Needed: Python 3.10 or newer, MySQL 8 and a free [OpenRouter](https://openrouter.ai) API key.
 
@@ -136,7 +136,7 @@ Needed: Python 3.10 or newer, MySQL 8 and a free [OpenRouter](https://openrouter
    It prints the address to open: <http://127.0.0.1:5000>. The application runs until it is
    closed with Ctrl+C.
 
-## How to use
+## How To Use
 
 1. Type a question and click **Generate SQL**. The generated query appears in the SQL editor.
    Nothing is executed at this point.
@@ -154,7 +154,7 @@ text and everything else that is not a `SELECT` is rejected with a message.
 - Free models can be slow or busy, and a free OpenRouter key has a daily limit of requests.
 - A generated query can be wrong, so always read it before you run it.
 
-## Built with
+## Built With
 
 Python, Flask, MySQL (`mysql-connector-python`), the `openai` package for OpenRouter, and plain
 HTML, CSS and JavaScript for the page.

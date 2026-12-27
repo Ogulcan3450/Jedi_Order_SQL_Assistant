@@ -24,12 +24,52 @@ I designed and filled in Part 1 of the project.
 
 ```mermaid
 erDiagram
-    Jedi ||--o{ Jedi : "is master of"
+    Jedi |o--o{ Jedi : "trains"
     Jedi ||--o{ Lightsaber : "owns"
-    Jedi ||--o{ Council_Membership : "is member"
-    Council ||--o{ Council_Membership : "has"
-    Jedi ||--o{ Mission_Assignment : "takes part"
-    Mission ||--o{ Mission_Assignment : "has"
+    Jedi ||--o{ Council_Membership : "joins"
+    Council ||--o{ Council_Membership : "has members"
+    Jedi ||--o{ Mission_Assignment : "is assigned to"
+    Mission ||--o{ Mission_Assignment : "has a team"
+
+    Jedi {
+        int jedi_id PK
+        varchar jedi_name
+        varchar jedi_rank
+        int master_id FK "the master, also a Jedi"
+        varchar jedi_title
+    }
+    Lightsaber {
+        int lightsaber_id PK
+        int jedi_id FK "the owner"
+        varchar blade_color
+        varchar crystal_type
+        varchar emitter_design
+        boolean is_main
+    }
+    Council {
+        int council_id PK
+        varchar council_name
+        varchar council_task
+    }
+    Mission {
+        int mission_id PK
+        varchar mission_name
+        varchar planet
+        varchar threat_level
+        varchar outcome "empty while ongoing"
+    }
+    Council_Membership {
+        int council_id PK, FK
+        int jedi_id PK, FK
+        date appointment_date PK
+        date resignation_date "empty for a current member"
+        varchar member_type
+    }
+    Mission_Assignment {
+        int mission_id PK, FK
+        int jedi_id PK, FK
+        varchar assigned_role
+    }
 ```
 
 Some points of the design:

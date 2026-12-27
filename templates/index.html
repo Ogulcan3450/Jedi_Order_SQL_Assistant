@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Assistant | Jedi Order Archives</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/>
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>
+      </svg>
+      Jedi Order Archives <span class="brand-sub">SQL Assistant</span>
+    </div>
+    <div class="topbar-right">CS 306 &middot; Group 94 &middot; Part 2</div>
+  </header>
+
+  <div class="layout">
+
+    <main class="content">
+
+      <!-- 1. Question box -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <h2>Ask a question</h2>
+          <span class="hint">The agent writes a SELECT query. It does not run it.</span>
+        </div>
+        <label class="sr-only" for="question">Question in natural language</label>
+        <textarea id="question" class="input" rows="2" maxlength="1000"
+                  placeholder="Type a question about the Jedi Order database in plain English"></textarea>
+        <div class="button-row">
+          <button id="generate-btn" class="btn btn-primary" type="button">Generate SQL</button>
+          <span id="generate-status" class="status-text" role="status"></span>
+        </div>
+        <div id="agent-box" class="notice" hidden>
+          <div id="agent-box-title" class="notice-title"></div>
+          <div id="agent-box-text"></div>
+          <pre id="agent-box-reply" hidden></pre>
+        </div>
+      </section>
+
+      <!-- 2. SQL editor -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <h2>SQL editor</h2>
+          <span class="hint">Read the query, edit it, or write your own. It runs only when you click Run.</span>
+        </div>
+        <label class="sr-only" for="sql-editor">SQL query</label>
+        <textarea id="sql-editor" class="input code" rows="9" spellcheck="false"
+                  placeholder="SELECT ..."></textarea>
+        <div class="button-row">
+          <button id="run-btn" class="btn btn-run" type="button">Run</button>
+          <button id="clear-btn" class="btn btn-plain" type="button">Clear</button>
+          <span id="sql-source" class="status-text"></span>
+        </div>
+      </section>
+
+      <!-- 3. Results -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <h2>Results</h2>
+          <span id="result-info" class="hint"></span>
+        </div>
+        <div id="results">
+          <p class="empty">No query has been run yet.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right side: connection and tables -->
+    <aside class="sidebar">
+      <section class="card side-card">
+        <h3>Connection</h3>
+        <div id="connection">
+          <p class="empty">Checking the database...</p>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>Tables</h3>
+        <div id="tables">
+          <p class="empty">-</p>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

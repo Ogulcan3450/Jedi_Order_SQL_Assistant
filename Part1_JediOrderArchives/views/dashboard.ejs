@@ -1,0 +1,165 @@
+<%- include('partials/header') %>
+
+<!-- Banner -->
+<div class="card hero">
+  <div class="hero-top">
+    <div>
+      <div class="hero-kicker">Jedi Temple &middot; Coruscant</div>
+      <h2><i class="bi bi-stars"></i> Jedi Order Archives</h2>
+      <p>The records of the Order: its Jedi, their lightsabers, the councils and the missions.</p>
+    </div>
+
+    <!-- Database connection status (small) -->
+    <div class="db-status">
+      <span class="db-pill <%= mysqlOk ? 'db-ok' : 'db-bad' %>" title="Jedi, lightsabers, councils and missions are stored in MySQL">
+        <span class="db-dot"></span> MySQL <%= mysqlOk ? 'connected' : 'not connected' %>
+      </span>
+      <span class="db-pill <%= mongoOk ? 'db-ok' : 'db-bad' %>" title="Mission logs are stored in MongoDB">
+        <span class="db-dot"></span> MongoDB <%= mongoOk ? 'connected' : 'not connected' %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Only shown when a database cannot be reached -->
+  <% if (!mysqlOk) { %><div class="db-error"><i class="bi bi-plug"></i> <%= mysqlError %></div><% } %>
+  <% if (!mongoOk) { %><div class="db-error"><i class="bi bi-plug"></i> <%= mongoError %></div><% } %>
+
+  <div class="hero-facts">
+    <div>
+      <span class="hero-label">Grand Master of the Order</span>
+      <span class="hero-value"><%= grandMaster %></span>
+    </div>
+    <div>
+      <span class="hero-label">Missions in Progress</span>
+      <span class="hero-value"><%= ongoing %></span>
+    </div>
+    <div>
+      <span class="hero-label">Jedi Training Under a Master</span>
+      <span class="hero-value"><%= inTraining %></span>
+    </div>
+  </div>
+</div>
+
+<!-- Record counts -->
+<div class="stat-row">
+  <a class="card stat-card" href="/jedi">
+    <i class="bi bi-person-badge"></i>
+    <div class="stat-number"><%= counts.jedi %></div>
+    <div class="stat-label">Jedi</div>
+  </a>
+  <a class="card stat-card" href="/lightsabers">
+    <i class="bi bi-gem"></i>
+    <div class="stat-number"><%= counts.lightsabers %></div>
+    <div class="stat-label">Lightsabers</div>
+  </a>
+  <a class="card stat-card" href="/councils">
+    <i class="bi bi-people"></i>
+    <div class="stat-number"><%= counts.councils %></div>
+    <div class="stat-label">Councils</div>
+  </a>
+  <a class="card stat-card" href="/missions">
+    <i class="bi bi-bullseye"></i>
+    <div class="stat-number"><%= counts.missions %></div>
+    <div class="stat-label">Missions</div>
+  </a>
+  <a class="card stat-card" href="/logs">
+    <i class="bi bi-journal-text"></i>
+    <div class="stat-number"><%= counts.logs %></div>
+    <div class="stat-label">Mission Logs</div>
+  </a>
+</div>
+
+<div class="row g-3 mb-3">
+  <!-- Jedi per rank (from MySQL) -->
+  <div class="col-lg-4">
+    <div class="card table-card h-100">
+      <div class="card-title-row">
+        <h5>The Order by Rank</h5>
+        <span class="source-tag">MySQL</span>
+      </div>
+      <div class="rank-list">
+        <% if (ranks.length === 0) { %>
+          <div class="empty-row">No Jedi to show.</div>
+        <% } %>
+        <% ranks.forEach(function (r) { %>
+          <%
+            // the bar is as long as the share of this rank in the whole Order
+            var share = counts.jedi > 0 ? Math.round(r.total / counts.jedi * 100) : 0;
+            var rankClass = r.name.toLowerCase().replace(' ', '-');
+          %>
+          <a class="rank-line" href="/jedi?rank=<%= encodeURIComponent(r.name) %>">
+            <div class="rank-line-top">
+              <span><%= r.name %></span>
+              <span class="rank-total"><%= r.total %></span>
+            </div>
+            <div class="rank-bar"><div class="rank-bar-fill bar-<%= rankClass %>" style="width: <%= share %>%"></div></div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <!-- High-threat missions (from MySQL) -->
+  <div class="col-lg-8">
+    <div class="card table-card h-100">
+      <div class="card-title-row">
+        <h5>High-Threat Missions</h5>
+        <span class="source-tag">MySQL</span>
+      </div>
+      <table class="table mb-0">
+        <thead>
+          <tr><th>Mission</th><th>Planet</th><th>Threat</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% if (dangerMissions.length === 0) { %>
+            <tr><td colspan="4" class="empty-row">No missions to show.</td></tr>
+          <% } %>
+          <% dangerMissions.forEach(function (m) { %>
+            <tr>
+              <!-- ?open=<id> opens the pop-up of this mission -->
+              <td><a class="dash-link" href="/missions?open=<%= m.mission_id %>" title="Open the mission details"><%= m.mission_name %></a></td>
+              <td><%= m.planet %></td>
+              <td><span class="badge threat-<%= m.threat_level.toLowerCase() %>"><%= m.threat_level %></span></td>
+              <td>
+                <% if (m.outcome === null) { %>
+                  <span class="status status-ongoing"><span class="pulse"></span> Ongoing</span>
+                <% } else { %>
+                  <span class="status status-completed"><i class="bi bi-check2-circle"></i> Completed</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Latest mission logs (from MongoDB) -->
+<div class="card table-card">
+  <div class="card-title-row">
+    <h5>Latest Mission Logs</h5>
+    <span class="source-tag">MongoDB</span>
+  </div>
+  <div class="log-list">
+    <% if (recentLogs.length === 0) { %>
+      <div class="empty-row">No logs to show.</div>
+    <% } %>
+    <% recentLogs.forEach(function (log) { %>
+      <!-- ?open=<id> opens this log on the Mission Logs page -->
+      <a class="log-item log-link" href="/logs?open=<%= log._id %>" title="Read this log">
+        <div class="fw-semibold"><%= log.title %></div>
+        <div class="small text-secondary">
+          <%= log.author %>
+          <% if (log.author_left_order) { %>
+            <span class="badge author-left">No longer in the Order</span>
+          <% } %>
+          &middot; <%= log.mission_name %> &middot;
+          <%= new Date(log.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

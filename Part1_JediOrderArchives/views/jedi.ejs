@@ -1,0 +1,193 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-person-badge"></i> Jedi</h2>
+    <p>Manage the members of the Order (Create, Read, Update, Delete)</p>
+  </div>
+  <button class="btn btn-primary" data-mode="add" data-title="Add New Jedi" data-action="/jedi/add">
+    <i class="bi bi-plus-lg"></i> Add New Jedi
+  </button>
+</div>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="/jedi">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search by name...">
+  </div>
+  <select class="form-select" name="rank">
+    <option value="">All Ranks</option>
+    <% ranks.forEach(function (r) { %>
+      <option value="<%= r %>" <%= rank === r ? 'selected' : '' %>><%= r %></option>
+    <% }) %>
+  </select>
+  <select class="form-select" name="master">
+    <option value="">With or without master</option>
+    <option value="yes" <%= master === 'yes' ? 'selected' : '' %>>Has a master</option>
+    <option value="no" <%= master === 'no' ? 'selected' : '' %>>No master</option>
+  </select>
+  <select class="form-select" name="training">
+    <option value="">Training or not</option>
+    <option value="yes" <%= training === 'yes' ? 'selected' : '' %>>Is training someone</option>
+    <option value="no" <%= training === 'no' ? 'selected' : '' %>>Not training anyone</option>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="/jedi" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Rank</th>
+          <th>Current Master</th>
+          <th>Currently Training</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (jedi.length === 0) { %>
+          <tr><td colspan="6" class="empty-row">No Jedi found.</td></tr>
+        <% } %>
+        <% jedi.forEach(function (j, index) { %>
+          <tr>
+            <!-- Row number (the list is sorted by rank, not by id) -->
+            <td><%= index + 1 %></td>
+            <td>
+              <span class="fw-semibold"><%= j.jedi_name %></span>
+              <!-- Special title (only Anakin Skywalker has one: The Chosen One) -->
+              <% if (j.jedi_title) { %>
+                <div class="jedi-title"><i class="bi bi-stars"></i> <%= j.jedi_title %></div>
+              <% } %>
+            </td>
+            <td><span class="badge rank-<%= j.jedi_rank.toLowerCase().replace(' ', '-') %>"><%= j.jedi_rank %></span></td>
+
+            <!-- Does this Jedi have a master right now, and who is it? -->
+            <td>
+              <% if (j.master_id) { %>
+                <div class="master-line">
+                  <span class="badge master-yes"><i class="bi bi-person-check-fill"></i> Has a master</span>
+                  <span>
+                    <span class="fw-semibold"><%= j.master_name %></span>
+                    <span class="small text-secondary">(<%= j.master_rank %>)</span>
+                  </span>
+                </div>
+              <% } else { %>
+                <span class="badge master-no"><i class="bi bi-person-dash"></i> No master</span>
+              <% } %>
+            </td>
+
+            <!-- Is this Jedi training somebody? (can be several apprentices) -->
+            <td>
+              <% if (j.apprentices.length > 0) { %>
+                <span class="badge train-yes">
+                  <i class="bi bi-mortarboard-fill"></i>
+                  Training <%= j.apprentices.length %> <%= j.apprentices.length === 1 ? 'apprentice' : 'apprentices' %>
+                </span>
+                <% j.apprentices.forEach(function (a) { %>
+                  <div class="apprentice">
+                    <span class="fw-semibold"><%= a.jedi_name %></span>
+                    <span class="small text-secondary">(<%= a.jedi_rank %>)</span>
+                  </div>
+                <% }) %>
+              <% } else if (!j.can_train) { %>
+                <!-- Padawans and Younglings are not allowed to train anyone -->
+                <span class="train-locked"><i class="bi bi-lock-fill"></i> Cannot train yet</span>
+              <% } else { %>
+                <!-- Could train someone, but has no apprentice now -->
+                <span class="badge master-no"><i class="bi bi-dash-circle"></i> Not training</span>
+              <% } %>
+            </td>
+            <td class="text-end actions">
+              <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Jedi"
+                      data-action="/jedi/edit/<%= j.jedi_id %>" data-record="<%= JSON.stringify(j) %>">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" title="Delete" data-mode="delete"
+                      data-action="/jedi/delete/<%= j.jedi_id %>" data-name="<%= j.jedi_name %>"
+                      data-warning="Their lightsabers, council memberships and mission assignments are deleted too, and their apprentices will have no master. Their mission logs are kept and marked as written by a Jedi who is no longer in the Order.">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% var withMaster = jedi.filter(function (j) { return j.master_id; }).length; %>
+  <div class="table-foot">
+    Showing <%= jedi.length %> Jedi
+    <span class="foot-sep">&middot;</span> <%= withMaster %> with a master
+    <span class="foot-sep">&middot;</span> <%= jedi.length - withMaster %> without
+    <span class="foot-sep">&middot;</span> <%= jedi.filter(function (j) { return j.apprentices.length > 0; }).length %> training someone
+  </div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Add New Jedi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="mb-3">
+            <label class="form-label" for="f_name">Name <span class="req">*</span></label>
+            <input type="text" class="form-control" id="f_name" name="jedi_name" required minlength="2" maxlength="100">
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="f_rank">Rank <span class="req">*</span></label>
+              <select class="form-select" id="f_rank" name="jedi_rank" required>
+                <option value="">Choose...</option>
+                <% ranks.forEach(function (r) { %>
+                  <option value="<%= r %>"><%= r %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_master">Current Master</label>
+              <!-- data-hide-self: a Jedi cannot be picked as their own master -->
+              <select class="form-select" id="f_master" name="master_id" data-hide-self="jedi_id">
+                <option value="">No master</option>
+                <% allJedi.forEach(function (m) { %>
+                  <option value="<%= m.jedi_id %>"><%= m.jedi_name %> (<%= m.jedi_rank %>)</option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="f_title">Special Title</label>
+            <select class="form-select" id="f_title" name="jedi_title">
+              <option value="">No special title</option>
+              <% titles.forEach(function (t) { %>
+                <option value="<%= t %>"><%= t %></option>
+              <% }) %>
+            </select>
+            <div class="form-hint mt-1"><i class="bi bi-stars"></i> Only Anakin Skywalker can be the Chosen One.</div>
+          </div>
+          <div class="form-hint mt-3">
+            <i class="bi bi-info-circle"></i>
+            Padawans and Younglings cannot be masters. A Knight can only train Padawans and Younglings.
+            The Grand Master has no master. A Jedi can only have one master: to change it, save "No master" first.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

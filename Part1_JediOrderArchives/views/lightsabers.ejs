@@ -1,0 +1,155 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-gem"></i> Lightsabers</h2>
+    <p>Manage the lightsabers owned by each Jedi (Create, Read, Update, Delete)</p>
+  </div>
+  <button class="btn btn-primary" data-mode="add" data-title="Add New Lightsaber" data-action="/lightsabers/add">
+    <i class="bi bi-plus-lg"></i> Add New Lightsaber
+  </button>
+</div>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="/lightsabers">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search by owner, crystal or emitter...">
+  </div>
+  <select class="form-select" name="color">
+    <option value="">All Colors</option>
+    <% colors.forEach(function (c) { %>
+      <option value="<%= c %>" <%= color === c ? 'selected' : '' %>><%= c %></option>
+    <% }) %>
+  </select>
+  <select class="form-select" name="type">
+    <option value="">Main and Secondary</option>
+    <option value="main" <%= type === 'main' ? 'selected' : '' %>>Main only</option>
+    <option value="secondary" <%= type === 'secondary' ? 'selected' : '' %>>Secondary only</option>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="/lightsabers" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Owner</th>
+          <th>Type</th>
+          <th>Blade Color</th>
+          <th>Crystal / Emitter Design</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (sabers.length === 0) { %>
+          <tr><td colspan="6" class="empty-row">No lightsabers found.</td></tr>
+        <% } %>
+        <% sabers.forEach(function (s) { %>
+          <tr>
+            <td><%= s.lightsaber_id %></td>
+            <td class="fw-semibold"><%= s.jedi_name %></td>
+            <!-- Each Jedi can have one main lightsaber, the others are secondary -->
+            <td>
+              <% if (s.is_main) { %>
+                <span class="badge saber-main"><i class="bi bi-star-fill"></i> Main</span>
+              <% } else { %>
+                <span class="badge saber-secondary">Secondary</span>
+              <% } %>
+            </td>
+            <td><span class="blade blade-<%= s.blade_color.toLowerCase() %>"></span> <%= s.blade_color %></td>
+            <td>
+              <div><%= s.crystal_type %></div>
+              <div class="small text-secondary"><%= s.emitter_design || 'No emitter design' %></div>
+            </td>
+            <td class="text-end actions">
+              <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Lightsaber"
+                      data-action="/lightsabers/edit/<%= s.lightsaber_id %>" data-record="<%= JSON.stringify(s) %>">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" title="Delete" data-mode="delete"
+                      data-action="/lightsabers/delete/<%= s.lightsaber_id %>"
+                      data-name="<%= s.jedi_name %>'s <%= s.blade_color.toLowerCase() %> lightsaber">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% var mainCount = sabers.filter(function (s) { return s.is_main; }).length; %>
+  <div class="table-foot">
+    Showing <%= sabers.length %> lightsabers
+    <span class="foot-sep">&middot;</span> <%= mainCount %> main
+    <span class="foot-sep">&middot;</span> <%= sabers.length - mainCount %> secondary
+  </div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Add New Lightsaber</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="f_owner">Owner <span class="req">*</span></label>
+              <select class="form-select" id="f_owner" name="jedi_id" required>
+                <option value="">Choose a Jedi...</option>
+                <% allJedi.forEach(function (j) { %>
+                  <option value="<%= j.jedi_id %>"><%= j.jedi_name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_type">Type <span class="req">*</span></label>
+              <!-- saved in the is_main column: 1 = main, 0 = secondary -->
+              <select class="form-select" id="f_type" name="is_main" required>
+                <option value="">Choose...</option>
+                <option value="1">Main lightsaber</option>
+                <option value="0">Secondary lightsaber</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_color">Blade Color <span class="req">*</span></label>
+              <select class="form-select" id="f_color" name="blade_color" required>
+                <option value="">Choose...</option>
+                <% colors.forEach(function (c) { %>
+                  <option value="<%= c %>"><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_crystal">Crystal Type <span class="req">*</span></label>
+              <input type="text" class="form-control" id="f_crystal" name="crystal_type" required maxlength="50" placeholder="e.g. Kyber">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f_emitter">Emitter Design</label>
+              <input type="text" class="form-control" id="f_emitter" name="emitter_design" maxlength="100" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-hint">
+            <i class="bi bi-info-circle"></i> A Jedi can have several lightsabers, but only one main lightsaber and no two identical ones.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

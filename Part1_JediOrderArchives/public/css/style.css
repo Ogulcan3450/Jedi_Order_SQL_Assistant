@@ -1,0 +1,509 @@
+/* Jedi Order Archives - dark theme
+   Bootstrap gives the base, this file sets our own colors and layout. */
+
+:root {
+  --bg: #0b0f17;        /* page background */
+  --panel: #131a27;     /* cards, sidebar, top bar */
+  --panel-2: #1a2334;   /* table header, inputs */
+  --line: #25314a;      /* borders */
+  --text: #dfe6f3;
+  --muted: #8794ad;
+  --accent: #4cc2ff;    /* lightsaber blue */
+  --accent-2: #2a9fe0;
+  --green: #3ddc97;
+  --red: #ff5d6c;
+}
+
+/* Tell Bootstrap's dark mode to use our colors */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--line);
+  --bs-secondary-color: var(--muted);
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: 76, 194, 255;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  height: 58px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
+.brand i { color: var(--accent); margin-right: 6px; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Layout ---------- */
+.layout { display: flex; }
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  min-height: calc(100vh - 58px);
+  padding: 18px 12px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+.sidebar a:hover { background: var(--panel-2); color: var(--text); }
+.sidebar a.active {
+  background: rgba(76, 194, 255, 0.13);
+  color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.nav-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #5d6a84;
+  margin: 18px 12px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+/* Database name next to a menu group */
+.nav-db { font-size: 9px; letter-spacing: 0.5px; text-transform: none; opacity: 0.8; }
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 40px;
+}
+
+/* ---------- Page header ---------- */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.page-head h2 { font-size: 24px; font-weight: 700; margin: 0; }
+.page-head h2 i { color: var(--accent); margin-right: 6px; }
+.page-head p { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.filter-bar .search-box { flex: 1; min-width: 220px; position: relative; }
+.filter-bar .search-box i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.filter-bar .search-box input { padding-left: 36px; }
+.filter-bar .form-select { width: auto; min-width: 170px; }
+
+/* ---------- Forms ---------- */
+.form-control, .form-select {
+  background-color: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+.form-control:focus, .form-select:focus {
+  background-color: var(--panel-2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.18);
+  color: var(--text);
+}
+.form-control::placeholder { color: #5d6a84; }
+.form-label { font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+.req { color: var(--red); }
+.field-bad { border-color: var(--red) !important; }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: 8px; font-weight: 600; }
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-color: #06121c;
+  --bs-btn-hover-bg: var(--accent-2);
+  --bs-btn-hover-border-color: var(--accent-2);
+  --bs-btn-hover-color: #06121c;
+  --bs-btn-active-bg: var(--accent-2);
+  --bs-btn-active-border-color: var(--accent-2);
+  --bs-btn-active-color: #06121c;
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-bg: var(--panel-2);
+  --bs-btn-hover-border-color: var(--muted);
+  --bs-btn-hover-color: var(--text);
+}
+.btn-danger {
+  --bs-btn-bg: #d93a4a;
+  --bs-btn-border-color: #d93a4a;
+  --bs-btn-hover-bg: #b92d3c;
+  --bs-btn-hover-border-color: #b92d3c;
+}
+.btn-edit {
+  background: #2f6fed;
+  border-color: #2f6fed;
+  color: #fff;
+}
+.btn-edit:hover { background: #2459c4; border-color: #2459c4; color: #fff; }
+.actions .btn { width: 34px; height: 32px; padding: 0; margin-left: 4px; }
+
+/* ---------- Tables ---------- */
+.table-card { overflow: hidden; }
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-bg: rgba(76, 194, 255, 0.06);
+  --bs-table-hover-color: var(--text);
+  vertical-align: middle;
+}
+.table thead th {
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+.table tbody td { padding: 11px 16px; }
+.table .actions { white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.empty-row { text-align: center; color: var(--muted); padding: 28px 16px !important; }
+.log-cell { min-width: 158px; }
+.author-cell { min-width: 118px; }
+/* Council members page: link back to the list of councils */
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.back-link:hover { color: var(--accent); }
+/* Jedi page: special title under the name (The Chosen One) */
+.jedi-title { margin-top: 2px; font-size: 11px; font-weight: 600; color: #ffc107; white-space: nowrap; }
+/* Council members page: shown in the Resigned column when the member did not resign */
+.still-active { color: var(--green); font-size: 13.5px; font-weight: 600; }
+/* Council members page: full or temporary member */
+.badge-full { background: rgba(77, 195, 255, 0.14); color: var(--accent); }
+.badge-temp { background: rgba(255, 193, 7, 0.15); color: #ffc107; }
+/* Councils page: the task of the council */
+.task-cell { min-width: 190px; font-size: 13.5px; }
+.task-cell i { color: var(--accent); margin-right: 3px; }
+.logs-table thead th, .logs-table tbody td { padding-left: 8px; padding-right: 8px; }
+
+/* ---------- Badges ---------- */
+.badge { font-weight: 600; padding: 5px 9px; border-radius: 6px; }
+.badge-ok { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.badge-bad { background: rgba(255, 93, 108, 0.15); color: var(--red); }
+.badge-muted { background: var(--panel-2); color: var(--muted); }
+
+.rank-youngling { background: rgba(135, 148, 173, 0.18); color: #b4bfd3; }
+.rank-padawan { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.rank-knight { background: rgba(76, 194, 255, 0.15); color: var(--accent); }
+.rank-master { background: rgba(178, 132, 255, 0.17); color: #c3a2ff; }
+.rank-grand-master { background: rgba(255, 200, 87, 0.17); color: #ffc857; }
+
+.threat-low { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.threat-medium { background: rgba(255, 200, 87, 0.17); color: #ffc857; }
+.threat-high { background: rgba(255, 150, 70, 0.17); color: #ff9a4d; }
+.threat-extreme { background: rgba(255, 93, 108, 0.17); color: var(--red); }
+
+/* Mission status: plain text with a dot or icon */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.status-ongoing { color: var(--accent); }
+.status-completed { color: var(--muted); }
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(76, 194, 255, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(76, 194, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(76, 194, 255, 0); }
+}
+
+/* Mission outcome: colored badge, only shown for completed missions */
+.outcome-success { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.outcome-partial { background: rgba(255, 200, 87, 0.17); color: #ffc857; }
+.outcome-failure { background: rgba(255, 93, 108, 0.17); color: var(--red); }
+.no-outcome { color: #5d6a84; font-style: italic; font-size: 13px; white-space: nowrap; }
+
+.foot-sep { margin: 0 6px; }
+.table-foot .status { font-weight: 500; }
+
+.form-section {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.form-hint { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.form-select:disabled { opacity: 0.45; cursor: not-allowed; background-color: var(--panel-2); }
+
+/* Jedi page: has a master / no master */
+.master-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.master-yes { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.master-no { background: var(--panel-2); color: var(--muted); }
+/* Jedi page: is training someone + the list of apprentices under the badge */
+.train-yes { background: rgba(76, 194, 255, 0.15); color: var(--accent); }
+.apprentice { margin-top: 4px; font-size: 13.5px; }
+/* Padawans and Younglings: faded note that the rank cannot train */
+.train-locked { font-size: 12.5px; font-style: italic; color: var(--muted); opacity: 0.7; white-space: nowrap; }
+
+/* Mission logs: the author was deleted from the Jedi table */
+.author-left { background: rgba(255, 159, 67, 0.15); color: #ff9f43; }
+.author-gone { color: var(--muted); }
+/* Same mark inside the logs table */
+.author-left-note { margin-top: 3px; font-size: 12px; font-weight: 600; line-height: 1.3; color: #ff9f43; }
+/* Extra warning in the delete confirmation */
+.delete-warning {
+  margin: 10px 0; padding: 9px 12px; font-size: 13px; color: #ffb86b;
+  background: rgba(255, 159, 67, 0.1); border: 1px solid rgba(255, 159, 67, 0.35); border-radius: 8px;
+}
+
+/* Main / secondary lightsaber */
+.saber-main { background: rgba(255, 200, 87, 0.17); color: #ffc857; }
+.saber-secondary { background: var(--panel-2); color: var(--muted); }
+
+.type-badge { background: rgba(76, 194, 255, 0.13); color: var(--accent); }
+.priority-1, .priority-2 { background: rgba(61, 220, 151, 0.15); color: var(--green); }
+.priority-3 { background: rgba(255, 200, 87, 0.17); color: #ffc857; }
+.priority-4 { background: rgba(255, 150, 70, 0.17); color: #ff9a4d; }
+.priority-5 { background: rgba(255, 93, 108, 0.17); color: var(--red); }
+
+/* Mission Jedi page: note shown when the mission is completed and its Jedi are locked */
+.lock-note { margin-bottom: 14px; padding: 10px 14px; font-size: 14px; color: #ffb86b; background: rgba(255, 159, 67, 0.1); border: 1px solid rgba(255, 159, 67, 0.35); border-radius: 8px; }
+.detail-locked { margin-top: 8px; font-size: 13px; font-style: italic; color: var(--muted); }
+/* Mission Jedi page: small icon in front of the role */
+.role-icon { color: var(--accent); margin-right: 3px; }
+/* Mission Logs and Missions: the title is a button that opens the pop-up */
+.log-title, .mission-title { display: block; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; color: var(--text); cursor: pointer; }
+.log-title:hover, .mission-title:hover { color: var(--accent); text-decoration: underline; }
+/* Mission pop-up: the mission number badge */
+.mission-head { display: flex; align-items: center; gap: 14px; }
+.mission-number { display: flex; flex-direction: column; align-items: center; min-width: 62px; padding: 6px 10px; border: 1px solid var(--accent); border-radius: 8px; background: rgba(76, 194, 255, 0.1); box-shadow: 0 0 10px rgba(76, 194, 255, 0.25); }
+.mission-number-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.mission-number-value { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--text); }
+/* Mission pop-up: headings, parameter grid and lists */
+.detail-heading { margin: 18px 0 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.detail-heading:first-child { margin-top: 0; }
+.detail-heading i { color: var(--accent); margin-right: 4px; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 12px 14px; background: var(--panel-2); border-radius: 6px; }
+.detail-label { display: block; margin-bottom: 2px; font-size: 12px; color: var(--muted); }
+.detail-list { list-style: none; margin: 0; padding: 0; }
+.detail-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.detail-list li:last-child { border-bottom: 0; }
+.detail-role { margin-left: auto; font-size: 13px; color: var(--muted); }
+.detail-empty { font-size: 13.5px; font-style: italic; color: var(--muted); }
+.detail-more { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--accent); text-decoration: none; }
+.detail-more:hover { text-decoration: underline; }
+.log-title i { font-size: 13px; color: var(--accent); }
+/* Log pop-up: info line and the text of the log */
+.log-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; font-size: 13.5px; color: var(--muted); }
+.log-meta i { color: var(--accent); }
+.log-text { margin: 14px 0 0; padding: 12px 14px; font-size: 15px; line-height: 1.6; color: var(--text); white-space: pre-line; background: var(--panel-2); border-left: 3px solid var(--accent); border-radius: 6px; }
+
+/* Dashboard card: small note with the database name */
+.source-tag {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #5d6a84;
+}
+
+/* Small glowing bar that shows the blade color */
+.blade {
+  display: inline-block;
+  width: 26px;
+  height: 6px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.blade-blue { background: #4cc2ff; box-shadow: 0 0 8px #4cc2ff; }
+.blade-green { background: #3ddc97; box-shadow: 0 0 8px #3ddc97; }
+.blade-purple { background: #b284ff; box-shadow: 0 0 8px #b284ff; }
+.blade-yellow { background: #ffd95a; box-shadow: 0 0 8px #ffd95a; }
+.blade-white { background: #f4f7ff; box-shadow: 0 0 8px #f4f7ff; }
+.blade-orange { background: #ff9a4d; box-shadow: 0 0 8px #ff9a4d; }
+
+/* ---------- Alerts ---------- */
+.alert { border-radius: 10px; }
+.alert-success {
+  background: rgba(61, 220, 151, 0.12);
+  border-color: rgba(61, 220, 151, 0.4);
+  color: #8ff0c4;
+}
+.alert-danger {
+  background: rgba(255, 93, 108, 0.12);
+  border-color: rgba(255, 93, 108, 0.4);
+  color: #ffa3ac;
+}
+
+/* ---------- Modals ---------- */
+.modal-content {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.modal-header, .modal-footer { border-color: var(--line); }
+.modal-title { font-weight: 700; font-size: 18px; }
+.modal-backdrop.show { opacity: 0.7; }
+
+/* ---------- Dashboard ---------- */
+/* Banner at the top */
+.hero {
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  background: linear-gradient(120deg, rgba(76, 194, 255, 0.14), var(--panel) 55%);
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.hero h2 { margin: 4px 0; font-size: 28px; font-weight: 700; }
+.hero h2 i { color: var(--accent); margin-right: 6px; }
+.hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hero-label { display: block; font-size: 12px; color: var(--muted); }
+.hero-value { font-size: 18px; font-weight: 700; }
+
+/* Database status: two small pills with a green or red dot */
+.db-status { display: flex; flex-wrap: wrap; gap: 6px; }
+.db-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; background: rgba(11, 15, 23, 0.5); white-space: nowrap; }
+.db-dot { width: 7px; height: 7px; border-radius: 50%; }
+.db-ok .db-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.db-bad { color: #ffa3ac; border-color: rgba(255, 93, 108, 0.5); }
+.db-bad .db-dot { background: var(--red); }
+.db-error { margin-top: 10px; font-size: 13px; color: #ffa3ac; }
+
+/* "The Order by rank": one line with a bar for every rank */
+.rank-list { padding: 6px 0; }
+.rank-line { display: block; padding: 8px 16px; color: var(--text); text-decoration: none; }
+.rank-line:hover { background: rgba(76, 194, 255, 0.06); }
+.rank-line-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+.rank-total { font-weight: 700; }
+.rank-bar { height: 6px; border-radius: 3px; background: var(--panel-2); }
+.rank-bar-fill { height: 6px; border-radius: 3px; }
+.bar-grand-master { background: #ffc857; }
+.bar-master { background: #b284ff; }
+.bar-knight { background: var(--accent); }
+.bar-padawan { background: var(--green); }
+.bar-youngling { background: #8794ad; }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  padding: 18px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.stat-card i { font-size: 22px; color: var(--accent); }
+.stat-number { font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+.stat-label { color: var(--muted); font-size: 13px; }
+
+.card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.card-title-row h5 { margin: 0; font-size: 16px; font-weight: 700; }
+.log-item { padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.log-item:last-child { border-bottom: 0; }
+/* Dashboard: links that open a log or a mission */
+.log-link { display: block; color: var(--text); text-decoration: none; }
+.log-link:hover { background: rgba(76, 194, 255, 0.06); }
+.log-link:hover .fw-semibold { color: var(--accent); }
+.dash-link { font-weight: 600; color: var(--text); text-decoration: none; }
+.dash-link:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---------- Error page ---------- */
+.empty-card { text-align: center; padding: 50px 20px; }
+.empty-card > i { font-size: 44px; color: var(--accent); }
+.empty-card h2 { margin: 10px 0 6px; font-size: 24px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar a { margin-bottom: 0; }
+  .nav-title { display: none; }
+  .content { padding: 18px 14px 30px; }
+}

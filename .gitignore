@@ -1,2 +1,6 @@
-.env
-__pycache__/
+# Only the two project folders and the README of this folder are published
+/*
+!/.gitignore
+!/README.md
+!/Part1_JediOrderArchives/
+!/Group94_AgenticDatabase/

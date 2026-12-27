@@ -1,0 +1,152 @@
+<%- include('partials/header') %>
+
+<%
+  var base = '/missions/' + mission.mission_id + '/team';
+  // A completed mission is locked: its Jedi can be seen but not changed
+  var locked = mission.status === 'Completed';
+%>
+
+<a href="/missions" class="back-link"><i class="bi bi-arrow-left"></i> Back to Missions</a>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-people"></i> <%= mission.mission_name %></h2>
+    <p>
+      <i class="bi bi-geo-alt"></i> <%= mission.planet %>
+      <span class="foot-sep">&middot;</span> <%= mission.threat_level %> threat
+      <span class="foot-sep">&middot;</span> <%= mission.status %><%= mission.outcome ? ' (' + mission.outcome + ')' : '' %>
+    </p>
+    <% if (locked) { %>
+      <p>The Jedi who took part in this mission</p>
+    <% } else { %>
+      <p>Manage the Jedi assigned to this mission (Create, Read, Update, Delete)</p>
+    <% } %>
+  </div>
+  <% if (!locked) { %>
+    <button class="btn btn-primary" data-mode="add" data-title="Assign Jedi" data-action="<%= base %>/add">
+      <i class="bi bi-plus-lg"></i> Assign Jedi
+    </button>
+  <% } %>
+</div>
+
+<% if (locked) { %>
+  <div class="lock-note">
+    <i class="bi bi-lock-fill"></i>
+    This mission is completed, so its Jedi cannot be changed any more.
+    You can only assign, edit or remove Jedi while a mission is ongoing.
+  </div>
+<% } %>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="<%= base %>">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search by Jedi name or role...">
+  </div>
+  <select class="form-select" name="rank">
+    <option value="">All Ranks</option>
+    <% ranks.forEach(function (r) { %>
+      <option value="<%= r %>" <%= rank === r ? 'selected' : '' %>><%= r %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="<%= base %>" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jedi</th>
+          <th>Rank</th>
+          <th>Role on the Mission</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (team.length === 0) { %>
+          <tr><td colspan="5" class="empty-row">No Jedi found for this mission.</td></tr>
+        <% } %>
+        <% team.forEach(function (t, index) { %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td class="fw-semibold"><%= t.jedi_name %></td>
+            <td><span class="badge rank-<%= t.jedi_rank.toLowerCase().replace(' ', '-') %>"><%= t.jedi_rank %></span></td>
+            <td><i class="bi bi-person-badge role-icon"></i> <%= t.assigned_role %></td>
+            <td class="text-end actions">
+              <% if (locked) { %>
+                <span class="train-locked"><i class="bi bi-lock-fill"></i> Locked</span>
+              <% } else { %>
+                <!-- The Jedi id in the address says which assignment is meant -->
+                <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Assignment"
+                        data-action="<%= base %>/edit/<%= t.jedi_id %>" data-record="<%= JSON.stringify(t) %>">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" title="Remove" data-mode="delete"
+                        data-action="<%= base %>/delete/<%= t.jedi_id %>"
+                        data-name="<%= t.jedi_name %> (<%= t.assigned_role %>)"
+                        data-warning="This only removes the Jedi from this mission. The Jedi is not deleted.">
+                  <i class="bi bi-trash"></i>
+                </button>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">Showing <%= team.length %> assigned Jedi</div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Assign Jedi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="mb-3">
+            <label class="form-label" for="f_jedi">Jedi <span class="req">*</span></label>
+            <select class="form-select" id="f_jedi" name="jedi_id" required>
+              <option value="">Choose a Jedi...</option>
+              <% allJedi.forEach(function (j) { %>
+                <option value="<%= j.jedi_id %>"><%= j.jedi_name %> (<%= j.jedi_rank %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f_role">Role on the Mission <span class="req">*</span></label>
+            <!-- Text field with suggestions -->
+            <input type="text" class="form-control" id="f_role" name="assigned_role" list="roleList"
+                   required minlength="2" maxlength="50" placeholder="e.g. Commander, Scout, Support">
+            <datalist id="roleList">
+              <% roles.forEach(function (r) { %>
+                <option value="<%= r %>"></option>
+              <% }) %>
+            </datalist>
+          </div>
+          <div class="form-hint">
+            <i class="bi bi-info-circle"></i>
+            Younglings cannot be assigned to missions.
+            The Jedi can only be changed while the mission is ongoing.
+            A Jedi can be assigned to the same mission only once. To give a Jedi another role, edit the assignment.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

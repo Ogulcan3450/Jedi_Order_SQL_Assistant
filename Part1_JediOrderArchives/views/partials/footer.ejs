@@ -1,0 +1,31 @@
+    </main>
+  </div>
+
+  <!-- Delete confirmation (used by every page) -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle text-danger"></i> Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1">Are you sure you want to delete <strong id="deleteName"></strong>?</p>
+          <!-- Extra warning (only when the button has data-warning) -->
+          <p class="delete-warning d-none" id="deleteWarning"></p>
+          <p class="small text-secondary mb-0">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <form method="post" id="deleteForm">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

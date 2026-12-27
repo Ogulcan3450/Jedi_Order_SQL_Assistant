@@ -1,0 +1,239 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-journal-text"></i> Mission Logs</h2>
+    <p>Reports written by Jedi during missions, stored in MongoDB (Create, Read, Update, Delete)</p>
+    <p><i class="bi bi-hand-index"></i> Click the title of a log to read it.</p>
+  </div>
+  <button class="btn btn-primary" data-mode="add" data-title="Add New Log" data-action="/logs/add">
+    <i class="bi bi-plus-lg"></i> Add New Log
+  </button>
+</div>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="/logs">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search in title, text or author...">
+  </div>
+  <select class="form-select" name="type">
+    <option value="">All Types</option>
+    <% types.forEach(function (t) { %>
+      <option value="<%= t %>" <%= type === t ? 'selected' : '' %>><%= t %></option>
+    <% }) %>
+  </select>
+  <select class="form-select" name="mission">
+    <option value="">All Missions</option>
+    <% missions.forEach(function (m) { %>
+      <option value="<%= m.mission_id %>" <%= mission == m.mission_id ? 'selected' : '' %>><%= m.mission_name %></option>
+    <% }) %>
+  </select>
+  <!-- Order of the list: by date or by priority -->
+  <select class="form-select" name="sort" title="Sort by">
+    <% Object.keys(sorts).forEach(function (key) { %>
+      <option value="<%= key %>" <%= sort === key ? 'selected' : '' %>><%= sorts[key].label %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="/logs" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 logs-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Log</th>
+          <th>Mission</th>
+          <th>Author</th>
+          <th>Type</th>
+          <th>Priority</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logList.length === 0) { %>
+          <tr><td colspan="7" class="empty-row">No logs found.</td></tr>
+        <% } %>
+        <% logList.forEach(function (log) { %>
+          <tr>
+            <td class="text-nowrap small">
+              <%= new Date(log.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+            </td>
+            <td class="log-cell">
+              <!-- Clicking the title opens the pop-up. The data- values of the button fill it. -->
+              <button type="button" class="log-title" id="log-<%= log._id %>" data-bs-toggle="modal" data-bs-target="#logModal" title="Click to read the log"
+                      data-title="<%= log.title %>" data-content="<%= log.content %>"
+                      data-mission="<%= log.mission_name %>" data-author="<%= log.author %>"
+                      data-left="<%= log.author_left_order ? 'yes' : 'no' %>" data-type="<%= log.log_type %>"
+                      data-priority="<%= log.priority %>"
+                      data-date="<%= new Date(log.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>">
+                <i class="bi bi-file-text"></i> <%= log.title %>
+              </button>
+            </td>
+            <td><%= log.mission_name %></td>
+            <td class="author-cell">
+              <% if (log.author_left_order) { %>
+                <!-- The author was deleted from the Jedi table, the log itself is kept -->
+                <div class="author-gone"><%= log.author %></div>
+                <div class="author-left-note"><i class="bi bi-person-x-fill"></i> No longer in the Order</div>
+              <% } else { %>
+                <%= log.author %>
+              <% } %>
+            </td>
+            <td><span class="badge type-badge"><%= log.log_type %></span></td>
+            <td><span class="badge priority-<%= log.priority %>"><%= log.priority %> / 5</span></td>
+            <td class="text-end actions">
+              <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Log"
+                      data-action="/logs/edit/<%= log._id %>" data-record="<%= JSON.stringify(log) %>">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" title="Delete" data-mode="delete"
+                      data-action="/logs/delete/<%= log._id %>" data-name="<%= log.title %>">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% var leftOrder = logList.filter(function (log) { return log.author_left_order; }).length; %>
+  <div class="table-foot">
+    Showing <%= logList.length %> logs
+    <% if (leftOrder > 0) { %>
+      <span class="foot-sep">&middot;</span> <%= leftOrder %> written by Jedi who are no longer in the Order
+    <% } %>
+  </div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Add New Log</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="f_mission">Mission <span class="req">*</span></label>
+              <select class="form-select" id="f_mission" name="mission_id" required>
+                <option value="">Choose a mission...</option>
+                <% missions.forEach(function (m) { %>
+                  <option value="<%= m.mission_id %>"><%= m.mission_name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_author">Author <span class="req">*</span></label>
+              <select class="form-select" id="f_author" name="author" required>
+                <option value="">Choose a Jedi...</option>
+                <% allJedi.forEach(function (j) { %>
+                  <option value="<%= j.jedi_name %>"><%= j.jedi_name %></option>
+                <% }) %>
+                <!-- Deleted Jedi who still have logs -->
+                <% if (formerAuthors.length > 0) { %>
+                  <optgroup label="No longer in the Order">
+                    <% formerAuthors.forEach(function (name) { %>
+                      <option value="<%= name %>"><%= name %></option>
+                    <% }) %>
+                  </optgroup>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_type">Log Type <span class="req">*</span></label>
+              <select class="form-select" id="f_type" name="log_type" required>
+                <option value="">Choose...</option>
+                <% types.forEach(function (t) { %>
+                  <option value="<%= t %>"><%= t %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_priority">Priority (1-5) <span class="req">*</span></label>
+              <input type="number" class="form-control" id="f_priority" name="priority" required min="1" max="5" step="1" placeholder="1 = low, 5 = urgent">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f_title">Title <span class="req">*</span></label>
+              <input type="text" class="form-control" id="f_title" name="title" required minlength="3" maxlength="100">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f_content">Log Text <span class="req">*</span></label>
+              <textarea class="form-control" id="f_content" name="content" rows="4" required minlength="10" maxlength="1000"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up that shows one log -->
+<div class="modal fade" id="logModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="log-meta">
+          <span><i class="bi bi-calendar3"></i> <span id="viewDate"></span></span>
+          <span><i class="bi bi-bullseye"></i> <span id="viewMission"></span></span>
+          <span><i class="bi bi-person"></i> <span id="viewAuthor"></span></span>
+        </div>
+        <div class="log-meta">
+          <span class="badge type-badge" id="viewType"></span>
+          <span class="badge" id="viewPriority"></span>
+          <span class="badge author-left d-none" id="viewLeft">No longer in the Order</span>
+        </div>
+        <p class="log-text" id="viewContent"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Runs when the pop-up opens. event.relatedTarget = the title that was clicked.
+  document.getElementById('logModal').addEventListener('show.bs.modal', function (event) {
+    const log = event.relatedTarget.dataset;
+    // textContent shows the text as plain text, never as HTML
+    document.getElementById('viewTitle').textContent = log.title;
+    document.getElementById('viewContent').textContent = log.content;
+    document.getElementById('viewDate').textContent = log.date;
+    document.getElementById('viewMission').textContent = log.mission;
+    document.getElementById('viewAuthor').textContent = log.author;
+    document.getElementById('viewType').textContent = log.type;
+    document.getElementById('viewPriority').textContent = 'Priority ' + log.priority + ' / 5';
+    document.getElementById('viewPriority').className = 'badge priority-' + log.priority;
+    document.getElementById('viewLeft').classList.toggle('d-none', log.left !== 'yes');
+  });
+
+  // The dashboard links here with ?open=<log id>: open that log
+  window.addEventListener('load', function () {
+    var openId = new URLSearchParams(location.search).get('open');
+    var button = document.getElementById('log-' + openId);
+    if (openId && button) {
+      button.click();
+      history.replaceState(null, '', location.pathname); // a refresh does not open it again
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

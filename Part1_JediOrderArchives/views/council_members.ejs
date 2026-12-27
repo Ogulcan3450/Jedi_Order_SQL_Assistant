@@ -1,0 +1,176 @@
+<%- include('partials/header') %>
+
+<%
+  // "2001-09-20" -> "20 Sep 2001"
+  function showDate(text) {
+    return new Date(text).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  var base = '/councils/' + council.council_id + '/members';
+  var activeCount = memberList.filter(function (m) { return !m.resignation_date; }).length;
+%>
+
+<a href="/councils" class="back-link"><i class="bi bi-arrow-left"></i> Back to Councils</a>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-people"></i> <%= council.council_name %></h2>
+    <p><i class="bi bi-bullseye"></i> <%= council.council_task %></p>
+    <p>Manage the members of this council (Create, Read, Update, Delete)</p>
+  </div>
+  <button class="btn btn-primary" data-mode="add" data-title="Add Member" data-action="<%= base %>/add">
+    <i class="bi bi-plus-lg"></i> Add Member
+  </button>
+</div>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="<%= base %>">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search by Jedi name...">
+  </div>
+  <select class="form-select" name="status">
+    <option value="">Active and former members</option>
+    <option value="active" <%= status === 'active' ? 'selected' : '' %>>Active members only</option>
+    <option value="former" <%= status === 'former' ? 'selected' : '' %>>Former members only</option>
+  </select>
+  <select class="form-select" name="type">
+    <option value="">Full and temporary</option>
+    <option value="Full" <%= type === 'Full' ? 'selected' : '' %>>Full members only</option>
+    <option value="Temporary" <%= type === 'Temporary' ? 'selected' : '' %>>Temporary members only</option>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="<%= base %>" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jedi</th>
+          <th>Membership</th>
+          <th>Appointed</th>
+          <th>Resigned</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (memberList.length === 0) { %>
+          <tr><td colspan="6" class="empty-row">No members found.</td></tr>
+        <% } %>
+        <% memberList.forEach(function (m, index) { %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td>
+              <span class="fw-semibold"><%= m.jedi_name %></span>
+              <span class="badge rank-<%= m.jedi_rank.toLowerCase().replace(' ', '-') %> ms-1"><%= m.jedi_rank %></span>
+            </td>
+            <!-- Badges: full / temporary, and active / former -->
+            <td class="text-nowrap">
+              <% if (m.member_type === 'Temporary') { %>
+                <span class="badge badge-temp">Temporary</span>
+              <% } else { %>
+                <span class="badge badge-full">Full</span>
+              <% } %>
+              <% if (m.resignation_date) { %>
+                <span class="badge badge-muted">Former</span>
+              <% } else { %>
+                <span class="badge badge-ok">Active</span>
+              <% } %>
+            </td>
+            <td class="text-nowrap"><%= showDate(m.appointment_date) %></td>
+            <!-- No resignation date = still a member -->
+            <td class="text-nowrap">
+              <% if (m.resignation_date) { %>
+                <%= showDate(m.resignation_date) %>
+              <% } else { %>
+                <span class="still-active"><i class="bi bi-check-circle-fill"></i> Still active</span>
+              <% } %>
+            </td>
+            <td class="text-end actions">
+              <!-- The Jedi id and the date in the address say which record it is -->
+              <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Membership"
+                      data-action="<%= base %>/edit/<%= m.jedi_id %>/<%= m.appointment_date %>" data-record="<%= JSON.stringify(m) %>">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" title="Delete" data-mode="delete"
+                      data-action="<%= base %>/delete/<%= m.jedi_id %>/<%= m.appointment_date %>"
+                      data-name="<%= m.jedi_name %> (member since <%= showDate(m.appointment_date) %>)"
+                      data-warning="This removes the membership record completely. If the Jedi only left the council, edit the record and enter a resignation date instead.">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">
+    Showing <%= memberList.length %> membership records
+    <span class="foot-sep">&middot;</span> <%= activeCount %> active
+    <span class="foot-sep">&middot;</span> <%= memberList.length - activeCount %> former
+    <span class="foot-sep">&middot;</span> <%= memberList.filter(function (m) { return m.member_type === 'Temporary'; }).length %> temporary
+  </div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Add Member</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="mb-3">
+            <label class="form-label" for="f_jedi">Jedi <span class="req">*</span></label>
+            <select class="form-select" id="f_jedi" name="jedi_id" required>
+              <option value="">Choose a Jedi...</option>
+              <% allJedi.forEach(function (j) { %>
+                <option value="<%= j.jedi_id %>"><%= j.jedi_name %> (<%= j.jedi_rank %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f_type">Member Type <span class="req">*</span></label>
+            <select class="form-select" id="f_type" name="member_type" required>
+              <option value="Full">Full member</option>
+              <option value="Temporary">Temporary member</option>
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="f_appointed">Appointment Date <span class="req">*</span></label>
+              <input type="date" class="form-control" id="f_appointed" name="appointment_date" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f_resigned">Resignation Date</label>
+              <input type="date" class="form-control" id="f_resigned" name="resignation_date">
+            </div>
+          </div>
+          <div class="form-hint mt-3">
+            <i class="bi bi-info-circle"></i>
+            <% if (isHighCouncil) { %>
+              Only Masters can be full members of the Jedi High Council. A Knight can only be a temporary member.
+            <% } else { %>
+              A council member must be at least a Knight.
+            <% } %>
+            Padawans and Younglings cannot be council members.
+            Leave the resignation date empty while the Jedi is still a member.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

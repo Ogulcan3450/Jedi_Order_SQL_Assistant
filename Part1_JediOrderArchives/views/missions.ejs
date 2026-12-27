@@ -1,0 +1,358 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h2><i class="bi bi-bullseye"></i> Missions</h2>
+    <p>Manage the missions of the Order (Create, Read, Update, Delete)</p>
+    <p><i class="bi bi-hand-index"></i> Click the name of a mission to see its details and the Jedi involved.</p>
+  </div>
+  <button class="btn btn-primary" data-mode="add" data-title="Add New Mission" data-action="/missions/add">
+    <i class="bi bi-plus-lg"></i> Add New Mission
+  </button>
+</div>
+
+<!-- Search and filter -->
+<form class="card filter-bar" method="get" action="/missions">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" name="q" value="<%= q %>" placeholder="Search by mission name or planet...">
+  </div>
+  <select class="form-select" name="status">
+    <option value="">All Statuses</option>
+    <% statuses.forEach(function (s) { %>
+      <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+    <% }) %>
+  </select>
+  <select class="form-select" name="threat">
+    <option value="">All Threat Levels</option>
+    <% threats.forEach(function (t) { %>
+      <option value="<%= t %>" <%= threat === t ? 'selected' : '' %>><%= t %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  <a href="/missions" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Clear</a>
+</form>
+
+<!-- Records -->
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Mission</th>
+          <th>Threat Level</th>
+          <th>Status</th>
+          <th>Outcome</th>
+          <th>Jedi</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (missions.length === 0) { %>
+          <tr><td colspan="7" class="empty-row">No missions found.</td></tr>
+        <% } %>
+        <% missions.forEach(function (m) { %>
+          <tr>
+            <td><%= m.mission_id %></td>
+            <td>
+              <!-- Clicking the name opens the pop-up. data-mission holds the mission as JSON. -->
+              <button type="button" class="mission-title" id="mission-<%= m.mission_id %>" data-bs-toggle="modal" data-bs-target="#missionModal"
+                      title="Click to see the mission details" data-mission="<%= JSON.stringify(m) %>">
+                <%= m.mission_name %>
+              </button>
+              <div class="small text-secondary"><i class="bi bi-geo-alt"></i> <%= m.planet %></div>
+            </td>
+            <td><span class="badge threat-<%= m.threat_level.toLowerCase() %>"><%= m.threat_level %></span></td>
+
+            <!-- Status: is the mission still running or finished? -->
+            <td>
+              <% if (m.status === 'Ongoing') { %>
+                <span class="status status-ongoing"><span class="pulse"></span> Ongoing</span>
+              <% } else { %>
+                <span class="status status-completed"><i class="bi bi-check2-circle"></i> Completed</span>
+              <% } %>
+            </td>
+
+            <!-- Outcome: how did it end? (only for completed missions) -->
+            <td>
+              <% if (m.status === 'Ongoing') { %>
+                <span class="no-outcome">No outcome yet</span>
+              <% } else if (m.outcome === 'Success') { %>
+                <span class="badge outcome-success"><i class="bi bi-trophy"></i> Success</span>
+              <% } else if (m.outcome === 'Partial Success') { %>
+                <span class="badge outcome-partial"><i class="bi bi-circle-half"></i> Partial Success</span>
+              <% } else if (m.outcome === 'Failure') { %>
+                <span class="badge outcome-failure"><i class="bi bi-x-circle"></i> Failure</span>
+              <% } else { %>
+                <span class="badge badge-muted"><%= m.outcome %></span>
+              <% } %>
+            </td>
+
+            <!-- Number of Jedi, with a link to the Mission Jedi page -->
+            <td class="text-nowrap">
+              <%= m.jedi_count %>
+              <% if (m.status === 'Completed') { %>
+                <!-- Completed mission: the Jedi can be looked at but not changed -->
+                <a class="btn btn-sm btn-outline-secondary ms-1" href="/missions/<%= m.mission_id %>/team" title="See the Jedi of this mission (locked, the mission is completed)">
+                  <i class="bi bi-lock-fill"></i>
+                </a>
+              <% } else { %>
+                <a class="btn btn-sm btn-outline-secondary ms-1" href="/missions/<%= m.mission_id %>/team" title="Manage the Jedi of this mission">
+                  <i class="bi bi-person-gear"></i>
+                </a>
+              <% } %>
+            </td>
+            <td class="text-end actions">
+              <button class="btn btn-sm btn-edit" title="Edit" data-mode="edit" data-title="Edit Mission"
+                      data-action="/missions/edit/<%= m.mission_id %>" data-record="<%= JSON.stringify(m) %>">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" title="Delete" data-mode="delete"
+                      data-action="/missions/delete/<%= m.mission_id %>" data-name="<%= m.mission_name %>">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <%
+    var ongoingCount = missions.filter(function (m) { return m.status === 'Ongoing'; }).length;
+    var completedCount = missions.length - ongoingCount;
+  %>
+  <div class="table-foot">
+    Showing <%= missions.length %> missions
+    <span class="foot-sep">&middot;</span>
+    <span class="status status-ongoing"><span class="pulse"></span> <%= ongoingCount %> ongoing</span>
+    <span class="foot-sep">&middot;</span>
+    <span class="status status-completed"><i class="bi bi-check2-circle"></i> <%= completedCount %> completed</span>
+  </div>
+</div>
+
+<!-- Add / Edit form -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" id="recordForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formTitle">Add New Mission</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formErrors"></div>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="f_name">Mission Name <span class="req">*</span></label>
+              <input type="text" class="form-control" id="f_name" name="mission_name" required minlength="3" maxlength="100">
+            </div>
+            <div class="col-sm-7">
+              <label class="form-label" for="f_planet">Planet <span class="req">*</span></label>
+              <input type="text" class="form-control" id="f_planet" name="planet" required maxlength="100">
+            </div>
+            <div class="col-sm-5">
+              <label class="form-label" for="f_threat">Threat Level <span class="req">*</span></label>
+              <select class="form-select" id="f_threat" name="threat_level" required>
+                <option value="">Choose...</option>
+                <% threats.forEach(function (t) { %>
+                  <option value="<%= t %>"><%= t %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <!-- Status and outcome are asked separately -->
+          <div class="form-section">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="f_status">Status <span class="req">*</span></label>
+                <select class="form-select" id="f_status" name="status" required>
+                  <% statuses.forEach(function (s) { %>
+                    <option value="<%= s %>"><%= s %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="f_outcome">Outcome</label>
+                <select class="form-select" id="f_outcome" name="outcome" disabled>
+                  <option value="">Choose...</option>
+                  <% outcomes.forEach(function (o) { %>
+                    <option value="<%= o %>"><%= o %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+            <div class="form-hint" id="outcomeHint">
+              <i class="bi bi-info-circle"></i> An ongoing mission has no outcome yet. Set the status to Completed to choose one.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // The outcome can only be chosen when the status is "Completed".
+  var statusSelect = document.getElementById('f_status');
+  var outcomeSelect = document.getElementById('f_outcome');
+  var outcomeHint = document.getElementById('outcomeHint');
+
+  function syncOutcome() {
+    var completed = statusSelect.value === 'Completed';
+    outcomeSelect.disabled = !completed;
+    outcomeSelect.required = completed;
+    if (completed) {
+      outcomeHint.innerHTML = '<i class="bi bi-info-circle"></i> Choose how the mission ended.';
+    } else {
+      outcomeSelect.value = '';
+      outcomeSelect.classList.remove('field-bad');
+      outcomeHint.innerHTML = '<i class="bi bi-info-circle"></i> An ongoing mission has no outcome yet. Set the status to Completed to choose one.';
+    }
+  }
+
+  statusSelect.addEventListener('change', syncOutcome);
+  // main.js sends this event when it opens the form
+  document.getElementById('recordForm').addEventListener('form-opened', syncOutcome);
+</script>
+
+<!-- Pop-up with the details of one mission -->
+<div class="modal fade" id="missionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <!-- The mission number is a badge next to the name, e.g. "MISSION 02" -->
+        <div class="mission-head">
+          <div class="mission-number">
+            <span class="mission-number-label">Mission</span>
+            <span class="mission-number-value" id="viewId"></span>
+          </div>
+          <h5 class="modal-title" id="viewName"></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6 class="detail-heading"><i class="bi bi-sliders"></i> Mission Parameters</h6>
+        <div class="detail-grid">
+          <div><span class="detail-label">Planet</span><span id="viewPlanet"></span></div>
+          <div><span class="detail-label">Threat Level</span><span id="viewThreat"></span></div>
+          <div><span class="detail-label">Status</span><span id="viewStatus"></span></div>
+          <div><span class="detail-label">Outcome</span><span id="viewOutcome"></span></div>
+        </div>
+
+        <h6 class="detail-heading"><i class="bi bi-people"></i> Jedi Involved (<span id="viewTeamCount"></span>)</h6>
+        <ul class="detail-list" id="viewTeam"></ul>
+        <a class="detail-more" id="viewTeamLink" href="/missions"><i class="bi bi-person-gear"></i> Assign or remove Jedi</a>
+        <div class="detail-locked d-none" id="viewTeamLocked"><i class="bi bi-lock-fill"></i> The mission is completed, so its Jedi cannot be changed.</div>
+
+        <h6 class="detail-heading"><i class="bi bi-journal-text"></i> Mission Logs (<span id="viewLogCount"></span>)</h6>
+        <ul class="detail-list" id="viewLogs"></ul>
+        <a class="detail-more" id="viewLogsLink" href="/logs"><i class="bi bi-box-arrow-up-right"></i> Open these logs in Mission Logs</a>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // true when MongoDB could not be reached
+  var logsError = <%= logsError ? 'true' : 'false' %>;
+
+  // Makes <tag class="className">text</tag>
+  function makeElement(tag, className, text) {
+    var element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  // Runs when the pop-up opens. event.relatedTarget = the mission name that was clicked.
+  document.getElementById('missionModal').addEventListener('show.bs.modal', function (event) {
+    var m = JSON.parse(event.relatedTarget.dataset.mission);
+
+    // --- Mission parameters ---
+    document.getElementById('viewName').textContent = m.mission_name;
+    // 2 -> "02"
+    document.getElementById('viewId').textContent = String(m.mission_id).padStart(2, '0');
+    document.getElementById('viewPlanet').textContent = m.planet;
+
+    var threat = document.getElementById('viewThreat');
+    threat.textContent = m.threat_level;
+    threat.className = 'badge threat-' + m.threat_level.toLowerCase();
+
+    var status = document.getElementById('viewStatus');
+    status.textContent = m.status;
+    status.className = m.status === 'Ongoing' ? 'status status-ongoing' : 'status status-completed';
+
+    var outcome = document.getElementById('viewOutcome');
+    var outcomeClasses = { 'Success': 'outcome-success', 'Partial Success': 'outcome-partial', 'Failure': 'outcome-failure' };
+    if (m.status === 'Ongoing') {
+      outcome.textContent = 'No outcome yet';
+      outcome.className = 'no-outcome';
+    } else {
+      outcome.textContent = m.outcome;
+      outcome.className = 'badge ' + (outcomeClasses[m.outcome] || 'badge-muted');
+    }
+
+    // --- Jedi involved: name, rank and role on the mission ---
+    var teamList = document.getElementById('viewTeam');
+    teamList.innerHTML = '';
+    document.getElementById('viewTeamCount').textContent = m.team.length;
+    m.team.forEach(function (jedi) {
+      var item = document.createElement('li');
+      item.appendChild(makeElement('span', 'fw-semibold', jedi.jedi_name));
+      item.appendChild(makeElement('span', 'badge rank-' + jedi.jedi_rank.toLowerCase().replace(' ', '-'), jedi.jedi_rank));
+      item.appendChild(makeElement('span', 'detail-role', jedi.assigned_role));
+      teamList.appendChild(item);
+    });
+    if (m.team.length === 0) {
+      teamList.appendChild(makeElement('li', 'detail-empty', 'No Jedi are assigned to this mission.'));
+    }
+    // A completed mission shows a lock note instead of the link
+    var completed = m.status === 'Completed';
+    document.getElementById('viewTeamLink').href = '/missions/' + m.mission_id + '/team';
+    document.getElementById('viewTeamLink').classList.toggle('d-none', completed);
+    document.getElementById('viewTeamLocked').classList.toggle('d-none', !completed);
+
+    // --- Mission logs (from MongoDB): title, type and author ---
+    var logList = document.getElementById('viewLogs');
+    var logsLink = document.getElementById('viewLogsLink');
+    logList.innerHTML = '';
+    document.getElementById('viewLogCount').textContent = logsError ? '?' : m.logs.length;
+    m.logs.forEach(function (log) {
+      var item = document.createElement('li');
+      item.appendChild(makeElement('span', 'fw-semibold', log.title));
+      item.appendChild(makeElement('span', 'badge type-badge', log.log_type));
+      item.appendChild(makeElement('span', 'detail-role', 'by ' + log.author));
+      logList.appendChild(item);
+    });
+    if (logsError) {
+      logList.appendChild(makeElement('li', 'detail-empty', 'The logs could not be loaded. Is the MongoDB server running?'));
+    } else if (m.logs.length === 0) {
+      logList.appendChild(makeElement('li', 'detail-empty', 'No logs have been written about this mission.'));
+    }
+    // The link opens the Mission Logs page already filtered by this mission
+    logsLink.href = '/logs?mission=' + m.mission_id;
+    logsLink.classList.toggle('d-none', logsError || m.logs.length === 0);
+  });
+
+  // The dashboard links here with ?open=<mission id>: open that pop-up
+  window.addEventListener('load', function () {
+    var openId = new URLSearchParams(location.search).get('open');
+    var button = document.getElementById('mission-' + openId);
+    if (openId && button) {
+      button.click();
+      history.replaceState(null, '', location.pathname); // a refresh does not open it again
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

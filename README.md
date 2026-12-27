@@ -57,12 +57,12 @@ erDiagram
         int jedi_id PK
         varchar jedi_name
         varchar jedi_rank
-        int master_id FK "the master, also a Jedi"
+        int master_id FK
         varchar jedi_title
     }
     Lightsaber {
         int lightsaber_id PK
-        int jedi_id FK "the owner"
+        int jedi_id FK
         varchar blade_color
         varchar crystal_type
         varchar emitter_design
@@ -78,13 +78,13 @@ erDiagram
         varchar mission_name
         varchar planet
         varchar threat_level
-        varchar outcome "empty while ongoing"
+        varchar outcome
     }
     Council_Membership {
         int council_id PK, FK
         int jedi_id PK, FK
         date appointment_date PK
-        date resignation_date "empty for a current member"
+        date resignation_date
         varchar member_type
     }
     Mission_Assignment {

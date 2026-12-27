@@ -197,7 +197,7 @@ The Jedi page shows an error message instead of the list:
 I am the only member of Group 94. I implemented the whole project myself.
 Every page below has Create, Read, Update and Delete with search and filter.
 
-| Page | Database | What I did |
+| Page | Database | What I Did |
 |---|---|---|
 | Jedi | MySQL | CRUD, search and filters, list sorted by rank, the rules about ranks and masters |
 | Lightsabers | MySQL | CRUD, search and filters, one main lightsaber per Jedi |
